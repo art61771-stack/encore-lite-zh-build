@@ -1,0 +1,37 @@
+name: Build Chinese localization
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  arm64e:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install signing helper
+        run: brew install ldid
+      - name: Fetch and verify the exact public upstream package
+        run: |
+          mkdir -p build-input
+          curl --fail --location --silent --show-error 'https://repo.px86.dev/debs/dev.px86.encore-lite_0.4.12_iphoneos-arm64e.deb' -o build-input/base.deb
+          echo '5eaf622db1de78422675954141cc51b887677c9513cab802f06fdae2c0516d38  build-input/base.deb' | shasum -a 256 -c -
+      - name: Build translated app and translated system hooks
+        run: |
+          bash tweak/app/build_app.sh
+          bash tools/build_localized_hooks.sh
+      - name: Repack translated components into verified upstream package
+        run: |
+          mkdir -p dist
+          python3 tools/repack_localized_deb.py build-input/base.deb build/app/EncoreLite.app build/localized-hooks/EncoreLaunch.dylib build/localized-hooks/EncoreStore.dylib tweak/package/control dist/dev.px86.encore-lite_0.4.12_iphoneos-arm64e.deb
+          shasum -a 256 dist/*.deb
+          file dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encore-lite-zh-arm64e
+          path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 3
