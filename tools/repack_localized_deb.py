@@ -45,6 +45,11 @@ arch = None
 with tempfile.TemporaryDirectory() as td:
     td=Path(td); root=td/'root'; control=td/'control'; root.mkdir(); control.mkdir()
     untar_xz(ar['data.tar.xz'], root); untar_xz(ar['control.tar.xz'], control)
+    postinst=control/'postinst'
+    old_comment='# SpringBoard loads EncoreLaunch when it starts: have Sileo offer to restart it.'
+    text=postinst.read_text()
+    if old_comment not in text: raise SystemExit('expected original postinst comment was not found')
+    postinst.write_text(text.replace(old_comment,''))
     ctl=(control/'control').read_text()
     arch=next(x.split(': ',1)[1] for x in ctl.splitlines() if x.startswith('Architecture: '))
     choices=list(root.rglob('Applications/EncoreLite.app/EncoreLite'))
