@@ -8,6 +8,10 @@
     <array>
       <string>tv.rexnow.app</string>
     </array>
+    <key>Executables</key>
+    <array>
+      <string>Rex</string>
+    </array>
   </dict>
 </dict>
 </plist>
