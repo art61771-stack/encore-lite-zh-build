@@ -134,7 +134,7 @@ static NSString *adamIDForAppName(NSString *name) {
 
 // ---- the button ----
 
-static NSString *const kGet = @"获取*", *const kOpen = @"打开";
+static NSString *const kGet = @"GET*", *const kOpen = @"OPEN";
 
 @interface EncoreStoreButton : NSObject        // what was added to one OfferButton
 @property (nonatomic, weak) UIView *button;
@@ -160,9 +160,9 @@ static NSString *const kGet = @"获取*", *const kOpen = @"打开";
         if (!adamID) {
             os_log(OS_LOG_DEFAULT, "EncoreStore: no adam ID for '%{public}@'", name ?: @"?");
             dispatch_async(dispatch_get_main_queue(), ^{
-                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Encore Lite" message:@"无法查询此应用。请重试，或先打开该应用的详情页。"
+                UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Encore Lite" message:@"无法查询此应用。请重试，或先打开它在 App Store 中的页面。"
                                                                         preferredStyle:UIAlertControllerStyleAlert];
-                [alert addAction:[UIAlertAction actionWithTitle:@"好" style:UIAlertActionStyleDefault handler:nil]];
+                [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
                 UIViewController *top = self.button.window.rootViewController;
                 while (top.presentedViewController) top = top.presentedViewController;
                 [top presentViewController:alert animated:YES completion:nil];

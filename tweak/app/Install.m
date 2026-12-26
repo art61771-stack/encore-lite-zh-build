@@ -97,7 +97,7 @@ static NSString *installedPath(NSString *identifier) {
 static NSString *install(NSString *ipa, NSString *identifier, NSDictionary *metadata, void (^progress)(NSString *)) {
     id workspace = ((id (*)(id, SEL))objc_msgSend)(NSClassFromString(@"LSApplicationWorkspace"), NSSelectorFromString(@"defaultWorkspace"));
     SEL run = NSSelectorFromString(@"installApplication:withOptions:error:usingBlock:");
-    if (![workspace respondsToSelector:run]) return @"Encore Lite 尚不支持此 iOS 版本的安装器。";
+    if (![workspace respondsToSelector:run]) return @"此 iOS 版本没有 Encore Lite 支持的安装器。";
     NSDictionary *options = @{
         @"CFBundleIdentifier": identifier, @"AllowInstallLocalProvisioned": @YES,
         @"iTunesMetadata": [NSPropertyListSerialization dataWithPropertyList:metadata format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil],
@@ -108,7 +108,7 @@ static NSString *install(NSString *ipa, NSString *identifier, NSDictionary *meta
         if ([percent isKindOfClass:NSNumber.class]) progress([NSString stringWithFormat:@"正在安装… %d%%", percent.intValue]);
     });
     NSLog(@"encore-install: %@ %d %@", identifier, ok, error);
-    return ok ? nil : [NSString stringWithFormat:@"iOS 未能安装此应用：%@", error.localizedDescription ?: @"未知错误"];
+    return ok ? nil : [NSString stringWithFormat:@"iOS did not install the app: %@", error.localizedDescription ?: @"unknown error"];
 }
 
 // encore-patch signs the app again, and adapts it if it needs a newer iOS. Then it removes the mark.
@@ -118,9 +118,9 @@ static NSString *waitUntilReady(NSString *identifier, NSString *state) {
     for (NSDate *start = NSDate.date; -start.timeIntervalSinceNow < 600; sleep(1)) @autoreleasepool {
         if (access(markOf(identifier).fileSystemRepresentation, F_OK)) return nil;
         NSDictionary *failure = [NSDictionary dictionaryWithContentsOfFile:failures][identifier];
-        if (failure && ![failure isEqual:old]) return [NSString stringWithFormat:@"应用已安装，但无法完成准备：%@", failure[@"reason"]];
+        if (failure && ![failure isEqual:old]) return [NSString stringWithFormat:@"The app is installed but could not be made ready: %@", failure[@"reason"]];
     }
-    return @"应用已安装，但准备时间过长。请导出日志查看原因。";
+    return @"The app is installed, but preparing it is taking too long. Export the logs to see why.";
 }
 
 void EncoreInstallIPA(NSString *ipa, NSString *itemID, NSString *name, NSString *state, void (^progress)(NSString *), void (^completion)(NSString *)) {
@@ -128,8 +128,8 @@ void EncoreInstallIPA(NSString *ipa, NSString *itemID, NSString *name, NSString 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSDictionary *info = infoOfIPA(ipa);
         NSString *identifier = text(info[@"CFBundleIdentifier"]), *minimum = text(info[@"MinimumOSVersion"]), *error = nil;
-        if (!identifier.length || [identifier containsString:@"/"] || [identifier hasPrefix:@"."]) error = @"下载内容不是 iOS 可读取的应用。";
-        else if (minimum.intValue >= 26) error = [NSString stringWithFormat:@"此应用需要 iOS %@。Encore Lite 最多适配需要 iOS 18 的应用。", minimum];
+        if (!identifier.length || [identifier containsString:@"/"] || [identifier hasPrefix:@"."]) error = @"The download is not an app iOS can read.";
+        else if (minimum.intValue >= 26) error = [NSString stringWithFormat:@"此应用需要 iOS %@。Encore Lite 最高适配到 iOS 18。", minimum];
         else {
             NSMutableDictionary *metadata = [@{@"itemId": @(itemID.longLongValue), @"softwareVersionBundleId": identifier, @"kind": @"software",
                                                // Which release this is, in Apple's own numbering, is not known. Without a number the App Store
@@ -145,7 +145,7 @@ void EncoreInstallIPA(NSString *ipa, NSString *itemID, NSString *name, NSString 
             else if ((error = install(ipa, identifier, metadata, report))) unlink(mark.fileSystemRepresentation);
         }
         unlink(ipa.fileSystemRepresentation);
-        if (!error) { report(@"正在为此 iPhone 准备应用…"); error = waitUntilReady(identifier, state); }
+        if (!error) { report(@"Preparing the app for this iPhone…"); error = waitUntilReady(identifier, state); }
         dispatch_async(dispatch_get_main_queue(), ^{ completion(error); });
     });
 }

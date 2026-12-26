@@ -42,7 +42,7 @@ static void explain(NSString *header, NSString *message, NSString *app) {
         NSDictionary *alert = @{
             @"AlertHeader": header,
             @"AlertMessage": message,
-            @"DefaultButtonTitle": @"好",
+            @"DefaultButtonTitle": @"OK",
         };
         SInt32 error = 0;
         shown = create(NULL, 0, 0, &error, (__bridge CFDictionaryRef)alert);
@@ -64,12 +64,11 @@ static BOOL held(id application) {
     if (!waits && !failure) return NO;
     NSString *name = get(application, "displayName");
     if (![name isKindOfClass:NSString.class] || !name.length) name = url.lastPathComponent.stringByDeletingPathExtension;
-    if (waits) explain([NSString stringWithFormat:@"“%@”尚未准备就绪", name],
-                       @"Encore Lite 仍在为 iOS 16 适配此应用，通常需要约一分钟。请稍后重试。", url.path);
+    if (waits) explain([NSString stringWithFormat:@"“%@” 尚未准备好", name],
+                       @"Encore Lite 仍在为 iOS 16 适配此应用。通常需要约一分钟，请稍后再试。", url.path);
     // It opens all the same, and most likely closes at once: say why.
-    else explain([NSString stringWithFormat:@"无法适配“%@”", name],
-                 [NSString stringWithFormat:@"应用可能会立即退出。请保持手机解锁；Encore Lite 会在半小时内重试。"
-                                            "如果问题仍然存在，请在 Encore Lite 应用中导出日志。\n\n%@", failure], nil);
+    else explain([NSString stringWithFormat:@"“%@” 适配失败", name],
+                 [NSString stringWithFormat:@"应用可能会立即关闭。请保持设备解锁，Encore Lite 会在半小时内重试。\n\n如果问题持续，请在 Encore Lite 应用中导出日志。\n\n%@", failure], nil);
     return waits;
 }
 
@@ -89,9 +88,8 @@ static void watchWithoutHooks(int pid, int looks) {
         NSDictionary *info = [NSDictionary dictionaryWithContentsOfFile:[app stringByAppendingPathComponent:@"Info.plist"]];
         NSString *name = info[@"CFBundleDisplayName"] ?: info[@"CFBundleName"];
         if (![name isKindOfClass:NSString.class] || !name.length) name = app.lastPathComponent.stringByDeletingPathExtension;
-        explain([NSString stringWithFormat:@"“%@”需要启用 Tweak 注入", name],
-                @"此应用运行时需要 Encore Lite 修复部分 iOS 16 组件，但当前已关闭该应用的 Tweak 注入。"
-                 "请在越狱设置中为此应用启用注入（RootHide：应用列表），然后重新打开。", nil);
+        explain([NSString stringWithFormat:@"“%@” 需要开启插件注入", name],
+                @"此应用运行时需要 Encore Lite 修复 iOS 16 的部分功能，但当前已关闭插件注入。请在越狱设置中为此应用开启注入（RootHide：应用列表），然后重新打开。", nil);
     } else if (looks > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{ watchWithoutHooks(pid, looks - 1); });
 }
 

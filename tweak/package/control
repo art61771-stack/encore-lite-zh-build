@@ -1,12 +1,11 @@
 Package: dev.px86.encore-lite
-Name: Encore Lite（简体中文）
-Version: 0.4.12
+Name: Encore Lite
+Version: 0.4.13
 Architecture: @ARCHITECTURE@
 Section: Tweaks
 Maintainer: px86 <68357832+px86-dev@users.noreply.github.com>
 Author: px86
 Depends: firmware (>= 16.0), firmware (<< 17.0), ellekit, ai.akemi.appsyncunified | xyz.cypwn.appsyncunified | net.angelxwind.appsyncunified | com.dao.appsyncunified, ldid, launchctl
 Description: 在 iOS 16 上运行需要 iOS 17 或 18 的 App Store 应用。
- 像往常一样从 App Store 获取应用。Encore Lite 会让 iOS 16 安装该应用，
- 并在设备上进行适配，使其能够打开。每次安装或更新后都需要等待片刻，
- 在适配完成前打开应用时会显示提示。并非所有应用都能正常运行。
+ 在 App Store 中照常获取应用。Encore Lite 会让 iOS 16 安装并在设备上完成适配，之后即可打开。
+ 每次安装或更新后需要等待一段时间；适配完成前打开应用会显示提示。并非所有应用都能正常运行。

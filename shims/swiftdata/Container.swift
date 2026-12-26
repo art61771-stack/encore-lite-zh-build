@@ -48,7 +48,7 @@ public struct ModelConfiguration: Identifiable, Hashable {
         self.init(name: name ?? url.deletingPathExtension().lastPathComponent, schema: schema, url: url, memory: url.path == "/dev/null", allowsSave: allowsSave,
                   group: .none, groupName: nil, cloud: cloudKitDatabase)
     }
-    private init(name: String, schema: Schema?, url: URL, memory: Bool, allowsSave: Bool, group: GroupContainer, groupName: String?, cloud: CloudKitDatabase) {
+    private init(name: String, schema: Schema?, url: URL, memory: Bool, allowsSave: Bool, group: GroupContainer, groupName: String?, cloud _: CloudKitDatabase) {
         self.name = name
         self.schema = schema
         self.url = url
@@ -56,8 +56,12 @@ public struct ModelConfiguration: Identifiable, Hashable {
         isStoredInMemoryOnly = memory
         groupContainer = group
         groupAppContainerIdentifier = groupName
-        cloudKitDatabase = cloud
-        cloudKitContainerIdentifier = cloud.name
+        // iOS 16 has no compatible SwiftData CloudKit sync engine for this backport.
+        // Never advertise a CloudKit container to the app: doing so makes newer
+        // callers enter the iOS 17 sync path and eventually call a missing
+        // CKSyncEngine entry point. Keep the store explicitly local instead.
+        cloudKitDatabase = .none
+        cloudKitContainerIdentifier = nil
     }
 
     public typealias ID = URL

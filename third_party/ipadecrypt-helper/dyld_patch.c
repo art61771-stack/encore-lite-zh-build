@@ -25,6 +25,10 @@ static uint64_t symtab_lookup(const uint8_t *symtab, uint32_t nsyms,
         if ((n_type & 0x0e) != 0x0e) continue;     // N_SECT only
         if (n_strx >= strsize) continue;
         const char *name = strtab + n_strx;
+        size_t remaining = (size_t)strsize - n_strx;
+        // A malformed or truncated target string table must not make the
+        // helper read past the bytes copied from the target process.
+        if (!memchr(name, '\0', remaining)) continue;
         if (strncmp(name, want, want_len) == 0 && name[want_len] == '\0')
             return n_value;
     }
@@ -241,7 +245,22 @@ int dyld_patch_apply(task_t task,
     if (mach_vm_read_overwrite(task, dyld_base, sizeof(at), (mach_vm_address_t)(uintptr_t)&at, &have) != KERN_SUCCESS ||
         at.magic != MH_MAGIC_64 || at.filetype != MH_DYLINKER) {
         mach_vm_address_t mapped = 0;
-        if (target_find_dyld_base(task, &mapped) == 0) dyld_base = mapped;
+        if (target_find_dyld_base(task, &mapped) == 0) {
+            struct mach_header_64 fallback = {0};
+            mach_vm_size_t fallback_got = 0;
+            if (mach_vm_read_overwrite(task, mapped, sizeof(fallback),
+                    (mach_vm_address_t)(uintptr_t)&fallback, &fallback_got) == KERN_SUCCESS &&
+                fallback_got == sizeof(fallback) && fallback.magic == MH_MAGIC_64 &&
+                fallback.filetype == MH_DYLINKER) {
+                dyld_base = mapped;
+            } else {
+                dyld_base = 0;
+                emit(LOG_WARN, "patch.dyld_base_invalid", NULL,
+                     "dyld fallback is not a validated MH_DYLINKER; patches skipped");
+            }
+        } else {
+            dyld_base = 0;
+        }
     }
     if (!dyld_base) dyld_base = target_libdyld_fb;
     if (dyld_base && dyld_base != target_libdyld_fb) {

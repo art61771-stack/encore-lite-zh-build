@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as td:
     check=read_ar(out.read_bytes())
     with tarfile.open(fileobj=io.BytesIO(lzma.decompress(check['control.tar.xz'])),mode='r:') as tf:
         c=tf.extractfile('./control').read().decode()
-    assert 'Package: dev.px86.encore-lite' in c and f'Architecture: {arch}' in c and '简体中文' in c
+    assert 'Package: dev.px86.encore-lite' in c and f'Architecture: {arch}' in c and '在 iOS 16 上运行' in c
     with tarfile.open(fileobj=io.BytesIO(lzma.decompress(check['data.tar.xz'])),mode='r:') as tf:
         members=[m.name for m in tf.getmembers()]
         assert any(m.endswith('/Applications/EncoreLite.app/EncoreLite') for m in members)
