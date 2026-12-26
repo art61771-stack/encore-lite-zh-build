@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib, io, lzma, shutil, sys, tarfile, tempfile
 
-base, app, launch, store, template, out = map(Path, sys.argv[1:7])
+base, app, launch, store, rexfix, rexplist, template, out = map(Path, sys.argv[1:9])
 
 def read_ar(data):
     assert data[:8] == b'!<arch>\n'
@@ -61,6 +61,10 @@ with tempfile.TemporaryDirectory() as td:
         target=root/'Library/MobileSubstrate/DynamicLibraries'/f'{name}.dylib'
         if not target.is_file(): raise SystemExit(f'missing original hook: {target}')
         shutil.copyfile(source, target); target.chmod(0o755)
+    rex_target=root/'Library/MobileSubstrate/DynamicLibraries/EncoreRexFix.dylib'
+    rex_plist=root/'Library/MobileSubstrate/DynamicLibraries/EncoreRexFix.plist'
+    shutil.copyfile(rexfix, rex_target); rex_target.chmod(0o755)
+    shutil.copyfile(rexplist, rex_plist); rex_plist.chmod(0o644)
     # Preserve the package identity/scripts; replace only localized source metadata and checksums.
     src=template.read_text().replace('@ARCHITECTURE@',arch)
     src='\n'.join(x for x in src.splitlines() if not x.startswith('Installed-Size:'))+'\n'
@@ -84,4 +88,6 @@ with tempfile.TemporaryDirectory() as td:
         assert any(m.endswith('/Applications/EncoreLite.app/EncoreLite') for m in members)
         assert any(m.endswith('/Library/MobileSubstrate/DynamicLibraries/EncoreLaunch.dylib') for m in members)
         assert any(m.endswith('/Library/MobileSubstrate/DynamicLibraries/EncoreStore.dylib') for m in members)
+        assert any(m.endswith('/Library/MobileSubstrate/DynamicLibraries/EncoreRexFix.dylib') for m in members)
+        assert any(m.endswith('/Library/MobileSubstrate/DynamicLibraries/EncoreRexFix.plist') for m in members)
 print(f'{out} arch={arch} bytes={out.stat().st_size}')
