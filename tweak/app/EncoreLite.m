@@ -209,7 +209,7 @@ static NSURL *exportLogs(void) {
         packageVersion(), NSDate.date, machine.machine, UIDevice.currentDevice.systemVersion, reportsNewer() ? @"开启" : @"关闭", decryptDayOn() ? @"开启" : @"关闭", updatesByItself() ? @"开启" : @"关闭", jailbreakName()];
     void (^add)(NSString *, NSString *) = ^(NSString *path, NSString *folder) {
         NSError *error; NSData *data = [NSData dataWithContentsOfFile:path options:0 error:&error];
-        [summary appendFormat:@"%@: %@\n", path.lastPathComponent, 已找到 : error.localizedDescription];
+        [summary appendFormat:@"%@: %@\n", path.lastPathComponent, data ? @"已找到" : error.localizedDescription];
         if (data) [zip add:[folder stringByAppendingPathComponent:path.lastPathComponent] data:data];
     };
     for (NSString *path in logFiles()) add(path, @"logs");

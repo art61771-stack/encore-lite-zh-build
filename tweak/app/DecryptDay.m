@@ -494,7 +494,7 @@ static NSString *cborPayloadCSV(NSString *appID, NSString *version) {
     [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
         if (self->_finished || task.state != NSURLSessionTaskStateRunning) { [timer invalidate]; return; }
         int64_t total = task.countOfBytesExpectedToReceive, done = task.countOfBytesReceived;
-        if (total > 0 && self->_progress) self->_progress([NSString stringWithFormat:@"正在下载 %@（%d%%）", (int)(done * 100 / total),
+        if (total > 0 && self->_progress) self->_progress([NSString stringWithFormat:@"正在下载… %d%%（共 %@）", (int)(done * 100 / total),
             [NSByteCountFormatter stringFromByteCount:total countStyle:NSByteCountFormatterCountStyleFile]]);
     }];
 }
